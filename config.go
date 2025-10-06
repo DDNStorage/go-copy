@@ -10,11 +10,23 @@ import (
 
 // RcloneConfig represents the configuration for an S3 remote
 type RcloneConfig struct {
-	AccessKeyID       string
-	SecretAccessKey   string
+	AccessKeyID        string
+	SecretAccessKey    string
 	NoCheckCertificate bool
-	Endpoint          string
-	Region            string
+	Endpoint           string
+	Region             string
+}
+
+// Equals compares two RcloneConfig instances for equality
+func (r *RcloneConfig) Equals(other *RcloneConfig) bool {
+	if r == nil || other == nil {
+		return r == other
+	}
+	return r.AccessKeyID == other.AccessKeyID &&
+		r.SecretAccessKey == other.SecretAccessKey &&
+		r.NoCheckCertificate == other.NoCheckCertificate &&
+		r.Endpoint == other.Endpoint &&
+		r.Region == other.Region
 }
 
 // LoadRcloneConfig loads configuration from ~/.config/rclone/rclone.conf
@@ -25,7 +37,7 @@ func LoadRcloneConfig(remoteName string) (*RcloneConfig, error) {
 	}
 
 	configPath := filepath.Join(homeDir, ".config", "rclone", "rclone.conf")
-	
+
 	// Check if config file exists
 	if _, err := os.Stat(configPath); os.IsNotExist(err) {
 		return nil, fmt.Errorf("rclone config file not found at %s", configPath)

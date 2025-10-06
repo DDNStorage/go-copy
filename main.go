@@ -12,6 +12,7 @@ var (
 	workerCount int
 	verbose     bool
 	verify      bool
+	httpTrace   string
 )
 
 func main() {
@@ -33,6 +34,7 @@ Examples:
 	rootCmd.Flags().IntVar(&workerCount, "worker-count", 4, "Number of concurrent copy workers")
 	rootCmd.Flags().BoolVarP(&verbose, "verbose", "v", false, "Enable verbose output")
 	rootCmd.Flags().BoolVar(&verify, "verify", false, "Verify copied files by downloading and comparing SHA1 hashes")
+	rootCmd.Flags().StringVar(&httpTrace, "http-trace", "", "Log HTTP request/response headers to specified file")
 
 	// Mark files-from as required
 	rootCmd.MarkFlagRequired("files-from")
@@ -98,6 +100,7 @@ func runCopy(cmd *cobra.Command, args []string) error {
 		WorkerCount:  workerCount,
 		Verbose:      verbose,
 		Verify:       verify,
+		HTTPTrace:    httpTrace,
 	})
 
 	return copyManager.Run(filesFrom)

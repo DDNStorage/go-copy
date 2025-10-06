@@ -17,12 +17,12 @@ type CopyJob struct {
 
 // CopyResult represents the result of a copy operation
 type CopyResult struct {
-	JobID     int
-	FileItem  FileItem
-	Success   bool
-	Skipped   bool
-	Error     error
-	Reason    string
+	JobID       int
+	FileItem    FileItem
+	Success     bool
+	Skipped     bool
+	Error       error
+	Reason      string
 	BytesCopied int64
 }
 
@@ -34,7 +34,7 @@ type WorkerPool struct {
 	tgtBucket   string
 	workerCount int
 	verbose     bool
-	
+
 	jobs    chan CopyJob
 	results chan CopyResult
 	wg      sync.WaitGroup
@@ -143,17 +143,15 @@ func (wp *WorkerPool) copyObject(ctx context.Context, fileItem FileItem) (int64,
 
 	// Put the object to target
 	putInput := &s3.PutObjectInput{
-		Bucket: aws.String(wp.tgtBucket),
-		Key:    aws.String(fileItem.TargetKey),
-		Body:   getResult.Body,
+		Bucket:        aws.String(wp.tgtBucket),
+		Key:           aws.String(fileItem.TargetKey),
+		Body:          getResult.Body,
+		ContentLength: getResult.ContentLength, // Explicitly set Content-Length to avoid chunked encoding
 	}
 
 	// Copy metadata if available
 	if getResult.ContentType != nil {
 		putInput.ContentType = getResult.ContentType
-	}
-	if getResult.ContentEncoding != nil {
-		putInput.ContentEncoding = getResult.ContentEncoding
 	}
 	if getResult.ContentLanguage != nil {
 		putInput.ContentLanguage = getResult.ContentLanguage

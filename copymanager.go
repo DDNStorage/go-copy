@@ -21,12 +21,13 @@ type CopyManagerConfig struct {
 	WorkerCount  int
 	Verbose      bool
 	Verify       bool
+	HTTPTrace    string
 }
 
 // CopyManager orchestrates the entire copy operation
 type CopyManager struct {
-	config        CopyManagerConfig
-	s3Manager     *S3ClientManager
+	config          CopyManagerConfig
+	s3Manager       *S3ClientManager
 	progressTracker *ProgressTracker
 }
 
@@ -43,7 +44,7 @@ func (cm *CopyManager) Run(filesFromPath string) error {
 
 	// Initialize S3 clients
 	var err error
-	cm.s3Manager, err = NewS3ClientManager(cm.config.SourceConfig, cm.config.TargetConfig)
+	cm.s3Manager, err = NewS3ClientManager(cm.config.SourceConfig, cm.config.TargetConfig, cm.config.HTTPTrace)
 	if err != nil {
 		return fmt.Errorf("failed to create S3 clients: %w", err)
 	}
@@ -414,11 +415,11 @@ func (cm *CopyManager) processVerifyResults(results <-chan VerifyResult, tracker
 	for result := range results {
 		// Convert verify result to copy result for progress tracking
 		copyResult := CopyResult{
-			JobID:    result.JobID,
-			FileItem: result.FileItem,
-			Success:  result.Success,
-			Error:    result.Error,
-			Reason:   result.Reason,
+			JobID:       result.JobID,
+			FileItem:    result.FileItem,
+			Success:     result.Success,
+			Error:       result.Error,
+			Reason:      result.Reason,
 			BytesCopied: result.BytesRead, // Use bytes read for bandwidth calculation
 		}
 
