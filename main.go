@@ -61,7 +61,7 @@ Examples:
 	}
 }
 
-func runCopy(cmd *cobra.Command, args []string) error {
+func runCopy(_ *cobra.Command, args []string) error {
 	source := args[0]
 	target := args[1]
 

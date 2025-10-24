@@ -155,7 +155,7 @@ func (t *HTTPTraceTransport) RoundTrip(req *http.Request) (*http.Response, error
 				localAddr := connInfo.Conn.LocalAddr().String()
 				remoteAddr := connInfo.Conn.RemoteAddr().String()
 				connKey = fmt.Sprintf("%s->%s", localAddr, remoteAddr)
-				connID = t.getOrCreateConnectionID(connKey, connInfo.Reused)
+				connID = t.getOrCreateConnectionID(connKey)
 			}
 		},
 	}
@@ -201,7 +201,7 @@ func (t *HTTPTraceTransport) ensureLogFile() error {
 }
 
 // getOrCreateConnectionID returns a connection ID for the actual TCP connection
-func (t *HTTPTraceTransport) getOrCreateConnectionID(connKey string, reused bool) int64 {
+func (t *HTTPTraceTransport) getOrCreateConnectionID(connKey string) int64 {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 

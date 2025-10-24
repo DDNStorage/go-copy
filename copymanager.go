@@ -254,14 +254,6 @@ type SizeResult struct {
 	Error error
 }
 
-// min returns the minimum of two integers
-func min(a, b int) int {
-	if a < b {
-		return a
-	}
-	return b
-}
-
 // getObjectSize gets the size of an object from S3 using HeadObject (faster than GetObjectInfo)
 func (cm *CopyManager) getObjectSize(ctx context.Context, key string) (int64, error) {
 	input := &s3.HeadObjectInput{
