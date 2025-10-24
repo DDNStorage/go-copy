@@ -5,6 +5,7 @@ import (
 	"crypto/sha1"
 	"fmt"
 	"io"
+	"sync"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/s3"
@@ -18,16 +19,16 @@ type VerifyJob struct {
 
 // VerifyResult represents the result of a verification operation
 type VerifyResult struct {
-	JobID       int
-	FileItem    FileItem
-	Success     bool
-	Error       error
-	Reason      string
-	SourceSHA1  string
-	TargetSHA1  string
-	SourceETag  string
-	TargetETag  string
-	BytesRead   int64
+	JobID      int
+	FileItem   FileItem
+	Success    bool
+	Error      error
+	Reason     string
+	SourceSHA1 string
+	TargetSHA1 string
+	SourceETag string
+	TargetETag string
+	BytesRead  int64
 }
 
 // VerifyWorkerPool manages concurrent verification operations
@@ -38,9 +39,10 @@ type VerifyWorkerPool struct {
 	tgtBucket   string
 	workerCount int
 	verbose     bool
-	
+
 	jobs    chan VerifyJob
 	results chan VerifyResult
+	wg      sync.WaitGroup
 }
 
 // NewVerifyWorkerPool creates a new verification worker pool
@@ -60,6 +62,7 @@ func NewVerifyWorkerPool(srcClient, tgtClient *s3.Client, srcBucket, tgtBucket s
 // Start starts the verification worker pool
 func (vwp *VerifyWorkerPool) Start(ctx context.Context) {
 	for i := 0; i < vwp.workerCount; i++ {
+		vwp.wg.Add(1)
 		go vwp.worker(ctx, i)
 	}
 }
@@ -67,6 +70,7 @@ func (vwp *VerifyWorkerPool) Start(ctx context.Context) {
 // Stop stops the verification worker pool
 func (vwp *VerifyWorkerPool) Stop() {
 	close(vwp.jobs)
+	vwp.wg.Wait()
 	close(vwp.results)
 }
 
@@ -82,6 +86,8 @@ func (vwp *VerifyWorkerPool) Results() <-chan VerifyResult {
 
 // worker is the main verification worker function
 func (vwp *VerifyWorkerPool) worker(ctx context.Context, workerID int) {
+	defer vwp.wg.Done()
+
 	for job := range vwp.jobs {
 		// Debug: Check what we received
 		if job.FileItem.RelativePath == "" || job.FileItem.SourceKey == "" || job.FileItem.TargetKey == "" {
@@ -214,8 +220,7 @@ func (vwp *VerifyWorkerPool) computeObjectSHA1(ctx context.Context, client *s3.C
 // isNotFoundError checks if an error is a "not found" error
 func isNotFoundError(err error) bool {
 	// This is a simplified check - in practice you might want to check for specific AWS error types
-	return err != nil && (
-		err.Error() == "NotFound" ||
+	return err != nil && (err.Error() == "NotFound" ||
 		err.Error() == "NoSuchKey" ||
 		err.Error() == "404")
 }
