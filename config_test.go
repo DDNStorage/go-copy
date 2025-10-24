@@ -1,3 +1,19 @@
+/*
+ * Copyright 2025 Data Direct Networks
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package main
 
 import (
@@ -8,7 +24,7 @@ import (
 
 func TestParseRemoteSpec(t *testing.T) {
 	tests := []struct {
-		spec         string
+		spec           string
 		expectedRemote string
 		expectedBucket string
 		expectedPath   string
@@ -26,27 +42,27 @@ func TestParseRemoteSpec(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.spec, func(t *testing.T) {
 			remote, bucket, path, err := ParseRemoteSpec(test.spec)
-			
+
 			if test.expectError {
 				if err == nil {
 					t.Errorf("Expected error for spec '%s', but got none", test.spec)
 				}
 				return
 			}
-			
+
 			if err != nil {
 				t.Errorf("Unexpected error for spec '%s': %v", test.spec, err)
 				return
 			}
-			
+
 			if remote != test.expectedRemote {
 				t.Errorf("Expected remote '%s', got '%s'", test.expectedRemote, remote)
 			}
-			
+
 			if bucket != test.expectedBucket {
 				t.Errorf("Expected bucket '%s', got '%s'", test.expectedBucket, bucket)
 			}
-			
+
 			if path != test.expectedPath {
 				t.Errorf("Expected path '%s', got '%s'", test.expectedPath, path)
 			}

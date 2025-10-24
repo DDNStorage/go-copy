@@ -1,3 +1,19 @@
+/*
+ * Copyright 2025 Data Direct Networks
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package main
 
 import (
@@ -11,17 +27,17 @@ import (
 
 // Statistics tracks copy operation statistics
 type Statistics struct {
-	mu              sync.RWMutex
-	TotalFiles      int
-	TotalBytes      int64  // Total bytes to be processed
-	Copied          int
-	Skipped         int
-	Failed          int
-	BytesCopied     int64
-	StartTime       time.Time
-	EndTime         time.Time
-	FailedFiles     []string
-	LastBandwidthUpdate time.Time
+	mu                   sync.RWMutex
+	TotalFiles           int
+	TotalBytes           int64 // Total bytes to be processed
+	Copied               int
+	Skipped              int
+	Failed               int
+	BytesCopied          int64
+	StartTime            time.Time
+	EndTime              time.Time
+	FailedFiles          []string
+	LastBandwidthUpdate  time.Time
 	BytesSinceLastUpdate int64
 }
 
@@ -141,14 +157,14 @@ func (s *Statistics) GetSummary() StatsSummary {
 	}
 
 	return StatsSummary{
-		TotalFiles:   s.TotalFiles,
-		TotalBytes:   s.TotalBytes,
-		Copied:       s.Copied,
-		Skipped:      s.Skipped,
-		Failed:       s.Failed,
-		BytesCopied:  s.BytesCopied,
-		Duration:     duration,
-		FailedFiles:  append([]string(nil), s.FailedFiles...), // Copy slice
+		TotalFiles:  s.TotalFiles,
+		TotalBytes:  s.TotalBytes,
+		Copied:      s.Copied,
+		Skipped:     s.Skipped,
+		Failed:      s.Failed,
+		BytesCopied: s.BytesCopied,
+		Duration:    duration,
+		FailedFiles: append([]string(nil), s.FailedFiles...), // Copy slice
 	}
 }
 
@@ -255,30 +271,30 @@ func (pt *ProgressTracker) GetStatistics() *Statistics {
 // PrintSummary prints a summary report
 func (pt *ProgressTracker) PrintSummary() {
 	summary := pt.stats.GetSummary()
-	
+
 	fmt.Println("\n" + strings.Repeat("=", 60))
 	fmt.Println("COPY OPERATION SUMMARY")
 	fmt.Println(strings.Repeat("=", 60))
-	
+
 	fmt.Printf("Total files processed: %d\n", summary.TotalFiles)
 	fmt.Printf("Files copied:          %d\n", summary.Copied)
 	fmt.Printf("Files skipped:         %d\n", summary.Skipped)
 	fmt.Printf("Files failed:          %d\n", summary.Failed)
 	fmt.Printf("Total bytes copied:    %s\n", formatBytes(summary.BytesCopied))
 	fmt.Printf("Duration:              %v\n", summary.Duration.Round(time.Millisecond))
-	
+
 	if summary.BytesCopied > 0 && summary.Duration > 0 {
 		bytesPerSec := float64(summary.BytesCopied) / summary.Duration.Seconds()
 		fmt.Printf("Average speed:         %s/s\n", formatBytes(int64(bytesPerSec)))
 	}
-	
+
 	if len(summary.FailedFiles) > 0 {
 		fmt.Println("\nFailed files:")
 		for _, file := range summary.FailedFiles {
 			fmt.Printf("  - %s\n", file)
 		}
 	}
-	
+
 	fmt.Println(strings.Repeat("=", 60))
 }
 

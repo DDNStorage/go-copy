@@ -1,3 +1,19 @@
+/*
+ * Copyright 2025 Data Direct Networks
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 package main
 
 import (
@@ -13,19 +29,19 @@ func TestValidateFilePath(t *testing.T) {
 		{"valid/path/file.txt", false},
 		{"file.txt", false},
 		{"path/to/file", false},
-		{"", true},                    // empty path
-		{"/absolute/path", true},      // absolute path
-		{"../parent/file", true},      // path traversal
-		{"path/../file", true},        // path traversal
-		{"file\x00name", true},        // null character
-		{"file\rname", true},          // carriage return
-		{"file\nname", true},          // newline
+		{"", true},               // empty path
+		{"/absolute/path", true}, // absolute path
+		{"../parent/file", true}, // path traversal
+		{"path/../file", true},   // path traversal
+		{"file\x00name", true},   // null character
+		{"file\rname", true},     // carriage return
+		{"file\nname", true},     // newline
 	}
 
 	for _, test := range tests {
 		t.Run(test.path, func(t *testing.T) {
 			err := validateFilePath(test.path)
-			
+
 			if test.expectError {
 				if err == nil {
 					t.Errorf("Expected error for path '%s', but got none", test.path)
@@ -107,15 +123,15 @@ deep/path/file3.txt
 
 	for i, expected := range expectedFiles {
 		if files[i].RelativePath != expected.relativePath {
-			t.Errorf("File %d: expected relative path '%s', got '%s'", 
+			t.Errorf("File %d: expected relative path '%s', got '%s'",
 				i, expected.relativePath, files[i].RelativePath)
 		}
 		if files[i].SourceKey != expected.sourceKey {
-			t.Errorf("File %d: expected source key '%s', got '%s'", 
+			t.Errorf("File %d: expected source key '%s', got '%s'",
 				i, expected.sourceKey, files[i].SourceKey)
 		}
 		if files[i].TargetKey != expected.targetKey {
-			t.Errorf("File %d: expected target key '%s', got '%s'", 
+			t.Errorf("File %d: expected target key '%s', got '%s'",
 				i, expected.targetKey, files[i].TargetKey)
 		}
 	}
