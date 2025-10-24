@@ -206,7 +206,12 @@ func (vwp *VerifyWorkerPool) computeObjectSHA1(ctx context.Context, client *s3.C
 	if err != nil {
 		return "", 0, fmt.Errorf("failed to get object %s: %w", key, err)
 	}
-	defer result.Body.Close()
+	defer func(Body io.ReadCloser) {
+		err := Body.Close()
+		if err != nil {
+			fmt.Printf("failed to close object body: %v", err)
+		}
+	}(result.Body)
 
 	hasher := sha1.New()
 	bytesRead, err := io.Copy(hasher, result.Body)
